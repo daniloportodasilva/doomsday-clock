@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relógio do Apocalipse</title>
+<style>
+  :root { color-scheme: dark; --red:#ff2638; --dim:#7d101b; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:grid; place-items:center; overflow:hidden;
+    background: radial-gradient(ellipse at center, #26070b 0%, #100407 42%, #030304 100%);
+    color:#f5eeee; font-family:Consolas, Monaco, 'Courier New', monospace;
+  }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.16;
+    background:repeating-linear-gradient(0deg, transparent 0 3px, #ff2638 4px, transparent 5px 7px); }
+  .panel { width:min(920px,92vw); text-align:center; padding:clamp(24px,5vw,58px); border:1px solid #7e1823;
+    background:linear-gradient(145deg,rgba(22,5,8,.94),rgba(3,3,5,.96));
+    box-shadow:0 0 35px #8b0c1c55,inset 0 0 35px #4b071033; position:relative; }
+  .panel::before,.panel::after { content:""; position:absolute; width:28px;height:28px;border-color:var(--red);border-style:solid; }
+  .panel::before { top:9px;left:9px;border-width:2px 0 0 2px; }
+  .panel::after { bottom:9px;right:9px;border-width:0 2px 2px 0; }
+  .eyebrow { color:#ff6571; letter-spacing:.42em; font-size:clamp(10px,2vw,14px); text-transform:uppercase; }
+  h1 { margin:18px 0 8px; color:#fff; font-size:clamp(28px,6vw,58px); letter-spacing:.08em; text-shadow:0 0 18px #ff2638aa; }
+  .subtitle { color:#b88c91; letter-spacing:.18em; font-size:clamp(10px,2vw,14px); }
+  .warning { margin:38px auto 15px; color:var(--red); font-size:12px; letter-spacing:.35em; animation:blink 1.2s infinite; }
+  .countdown { display:flex; justify-content:center; gap:clamp(8px,3vw,28px); margin:22px 0 28px; }
+  .unit { min-width:0; flex:1; max-width:180px; padding:clamp(12px,3vw,22px) 5px; border:1px solid #68121d; background:#100609; box-shadow:inset 0 0 22px #ff263811; }
+  .number { display:block; color:#ff394a; font-size:clamp(38px,9vw,88px); line-height:1; font-weight:bold; text-shadow:0 0 16px #ff263899; font-variant-numeric:tabular-nums; }
+  .label { display:block; margin-top:12px; color:#b77b82; font-size:clamp(9px,1.8vw,12px); letter-spacing:.22em; }
+  .target { color:#b88c91; font-size:12px; letter-spacing:.12em; }
+  .bar { height:4px; margin:28px auto 0; max-width:600px; background:#351017; overflow:hidden; }
+  .bar span { display:block; height:100%; width:100%; background:var(--red); box-shadow:0 0 12px var(--red); transform-origin:left; animation:pulse 1.5s infinite; }
+  .footer { margin-top:28px; color:#68454a; font-size:10px; letter-spacing:.2em; }
+  .ended h1 { color:var(--red); animation:blink .45s infinite; }
+  .ended .number { color:#fff; }
+  @keyframes blink { 50% { opacity:.35; } }
+  @keyframes pulse { 50% { opacity:.45; } }
+  @media(max-width:480px) { .countdown { gap:5px; } .unit { padding:14px 2px; } .label { letter-spacing:.08em; } }
+</style>
+</head>
+<body>
+<main class="panel" id="panel">
+  <div class="eyebrow">Protocolo de contagem final</div>
+  <h1>RELÓGIO DO APOCALIPSE</h1>
+  <div class="subtitle">A CONTAGEM REGRESSIVA COMEÇOU</div>
+  <div class="warning">&#9888; ALERTA GLOBAL — TEMPO RESTANTE &#9888;</div>
+  <section class="countdown" aria-live="polite">
+    <div class="unit"><span class="number" id="hours">00</span><span class="label">HORAS</span></div>
+    <div class="unit"><span class="number" id="minutes">00</span><span class="label">MINUTOS</span></div>
+    <div class="unit"><span class="number" id="seconds">00</span><span class="label">SEGUNDOS</span></div>
+  </section>
+  <div class="target" id="target">CONTAGEM ENCERRA HOJE ÀS 18:00</div>
+  <div class="bar"><span></span></div>
+  <div class="footer">SISTEMA DE MONITORAMENTO // EVENTO FICTÍCIO</div>
+</main>
+<script>
+  // Usa o horário local do dispositivo: hoje, às 18:00.
+  const deadline = new Date();
+  deadline.setHours(18, 0, 0, 0);
+  const pad = n => String(n).padStart(2, '0');
+  const panel = document.getElementById('panel');
+
+  function updateClock() {
+    const remaining = deadline.getTime() - Date.now();
+    if (remaining <= 0) {
+      document.getElementById('hours').textContent = '00';
+      document.getElementById('minutes').textContent = '00';
+      document.getElementById('seconds').textContent = '00';
+      document.getElementById('target').textContent = 'HORÁRIO LIMITE ATINGIDO';
+      document.querySelector('.warning').textContent = '/// PROTOCOLO FINAL ///';
+      document.querySelector('h1').textContent = 'O FIM CHEGOU';
+      panel.classList.add('ended');
+      clearInterval(timer);
+      return;
+    }
+    const totalSeconds = Math.floor(remaining / 1000);
+    document.getElementById('hours').textContent = pad(Math.floor(totalSeconds / 3600));
+    document.getElementById('minutes').textContent = pad(Math.floor((totalSeconds % 3600) / 60));
+    document.getElementById('seconds').textContent = pad(totalSeconds % 60);
+  }
+  updateClock();
+  const timer = setInterval(updateClock, 250);
+</script>
+</body>
+</html>
